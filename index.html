@@ -1,0 +1,1641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>CAD Homework Assistant</title>
+<style>
+  :root{
+    --bg:#f5f5f7; --surface:#ffffff; --surface-2:#f5f5f7;
+    --ink:#1d1d1f; --ink-2:#6e6e73; --ink-3:#86868b;
+    --line:#e3e3e6; --line-strong:#d2d2d7;
+    --accent:#0066cc; --accent-hover:#0071e3;
+    --ok:#248a3d; --warn:#b25000; --danger:#d70015;
+    --toast-bg:#1d1d1f; --toast-ink:#f5f5f7;
+    --focus-ring:rgba(0,102,204,.18);
+    --shadow:0 1px 2px rgba(0,0,0,.05);
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --ease-out:cubic-bezier(0.2,0,0,1);
+    --ease-enter:cubic-bezier(0.16,1,0.3,1);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#161617; --surface:#1d1d1f; --surface-2:#2a2a2c;
+      --ink:#f5f5f7; --ink-2:#a1a1a6; --ink-3:#86868b;
+      --line:#333336; --line-strong:#48484a;
+      --accent:#2997ff; --accent-hover:#409cff;
+      --ok:#30d158; --warn:#ff9f0a; --danger:#ff6961;
+      --toast-bg:#f5f5f7; --toast-ink:#1d1d1f;
+      --focus-ring:rgba(41,151,255,.25);
+      --shadow:0 1px 2px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink); background:var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    font-size:16px; line-height:1.6;
+    caret-color:var(--accent);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  html[lang="zh-CN"] body{line-height:1.75}
+  ::selection{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:5px;border:2px solid var(--bg)}
+  ::-webkit-scrollbar-track{background:transparent}
+  main{max-width:1160px;margin:0 auto;padding:32px 20px 72px}
+  @media(min-width:960px){main{padding:48px 40px 88px}}
+  @media(max-width:959px){main{padding-bottom:128px}}
+  button,select,summary,input:not([type="checkbox"],[type="radio"]){min-height:44px}
+  a{color:var(--accent)}
+  [hidden]{display:none !important}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---------- hero ---------- */
+  .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;gap:16px;align-items:flex-start;min-width:0}
+  .app-icon{flex:0 0 auto;width:54px;height:54px;margin-top:5px;border-radius:13px;display:grid;place-items:center;background:#26262a;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  h1{font-size:clamp(33px,5vw,44px);font-weight:700;line-height:1.15;margin:2px 0 10px;letter-spacing:-0.02em;color:var(--ink)}
+  .tagline{margin:0;color:var(--ink-2);line-height:1.6;font-size:16.5px;max-width:36em}
+
+  /* ---------- language toggle: Liquid Glass segmented control ---------- */
+  .langtoggle{
+    --glass-bg:rgba(255,255,255,.5);
+    --glass-edge:rgba(255,255,255,.65);
+    --glass-thumb-a:rgba(255,255,255,.92);
+    --glass-thumb-b:rgba(255,255,255,.55);
+    --glass-thumb-edge:rgba(255,255,255,.85);
+    position:relative;flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;padding:4px;
+    border-radius:999px;background:var(--glass-bg);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+    border:1px solid var(--glass-edge);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 1px rgba(0,0,0,.05),0 6px 20px -8px rgba(0,0,0,.22);
+  }
+  @media (prefers-color-scheme: dark){
+    .langtoggle{
+      --glass-bg:rgba(44,44,48,.5);
+      --glass-edge:rgba(255,255,255,.16);
+      --glass-thumb-a:rgba(122,122,130,.55);
+      --glass-thumb-b:rgba(88,88,94,.38);
+      --glass-thumb-edge:rgba(255,255,255,.22);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 1px rgba(0,0,0,.25),0 6px 20px -8px rgba(0,0,0,.6);
+    }
+  }
+  .lang-thumb{
+    position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;
+    background:linear-gradient(180deg,var(--glass-thumb-a),var(--glass-thumb-b));
+    -webkit-backdrop-filter:blur(8px) saturate(160%);backdrop-filter:blur(8px) saturate(160%);
+    border:1px solid var(--glass-thumb-edge);
+    box-shadow:0 2px 8px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.55);
+    transition:transform 480ms cubic-bezier(0.32,0.72,0,1);
+    pointer-events:none;
+  }
+  .langtoggle.is-zh .lang-thumb{transform:translateX(100%)}
+  .langtoggle button{position:relative;z-index:1;border:0;background:transparent;color:var(--ink-2);font:inherit;font-weight:600;font-size:13.5px;padding:8px 18px;cursor:pointer;min-height:38px;border-radius:999px;transition:color 200ms var(--ease-out)}
+  .langtoggle button:hover{color:var(--ink)}
+  .langtoggle button[aria-pressed="true"]{color:var(--ink)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .langtoggle{background:#e9e9ee;border-color:var(--line-strong);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px -4px rgba(0,0,0,.18)}
+    .lang-thumb{background:#fff;border-color:var(--line)}
+    @media (prefers-color-scheme: dark){
+      .langtoggle{background:#2c2c2e}
+      .lang-thumb{background:#48484a}
+    }
+  }
+  .about{margin-top:22px;color:var(--ink-2);line-height:1.7;font-size:15px;max-width:74ch}
+  .notice{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;font-size:14.5px;line-height:1.65;color:var(--ink-2)}
+  .notice b{color:var(--ink)}
+  .fallback-note{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;line-height:1.65;color:var(--ink-3)}
+  .fallback-note strong{color:var(--ink-2)}
+  .shared-banner{display:none;margin-top:16px;border:1px solid var(--line-strong);border-radius:8px;padding:12px 16px;background:var(--surface);font-size:14px;line-height:1.6;color:var(--ink)}
+  .shared-banner.show{display:block}
+
+  /* ---------- layout ---------- */
+  .layout{margin-top:28px}
+  @media(min-width:960px){
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:start}
+    .col-side{position:sticky;top:24px}
+  }
+  @media(max-width:959px){.col-side{margin-top:24px}}
+  main > .card{margin-top:44px;border-top:1px solid var(--line-strong);padding-top:30px}
+
+  /* ---------- cards & headings ---------- */
+  .card{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+  .quote-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
+  @media(max-width:560px){.quote-card{padding:18px}}
+  .card h2{font-size:16px;font-weight:600;margin:0 0 6px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;letter-spacing:-0.012em}
+  .card h2 .left{display:flex;align-items:baseline;gap:10px}
+  .card h2 .no{color:var(--ink-3);font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums}
+  .card h3{font-size:14px;font-weight:600;color:var(--ink);margin:22px 0 8px}
+  .badge{font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);background:var(--surface-2);white-space:nowrap}
+  .badge.fallback{border-color:color-mix(in srgb,var(--warn) 45%,transparent);color:var(--warn);background:color-mix(in srgb,var(--warn) 7%,var(--surface))}
+  .hint{color:var(--ink-2);font-size:14px;line-height:1.65;margin:0 0 10px}
+  label{display:block;font-size:13.5px;font-weight:500;color:var(--ink-2);margin:16px 0 6px}
+
+  /* ---------- form controls ---------- */
+  textarea,input,select{width:100%;padding:11px 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;transition:border-color 150ms var(--ease-out),box-shadow 150ms var(--ease-out)}
+  textarea{line-height:1.65;resize:vertical}
+  textarea:hover,input:hover,select:hover{border-color:var(--ink-3)}
+  textarea:focus,input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--focus-ring)}
+  input[type="file"]{padding:9px 12px;font-size:14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .char-count{font-size:12.5px;color:var(--ink-3);margin-top:6px;font-variant-numeric:tabular-nums}
+  .field-note{display:none;margin-top:6px;font-size:13px;font-weight:500;color:var(--warn);line-height:1.55}
+  .field-note.show{display:block}
+  #orderHint{color:var(--ink-2)}
+
+  /* ---------- buttons ---------- */
+  .btn{border:1px solid transparent;border-radius:8px;padding:12px 18px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;transition:transform 80ms var(--ease-out),background-color 150ms var(--ease-out),border-color 150ms var(--ease-out),color 150ms var(--ease-out),filter 150ms var(--ease-out)}
+  .btn:active{transform:scale(0.98)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn-primary,.btn-acc{background:var(--accent);color:#fff}
+  .btn-primary:hover,.btn-acc:hover{background:var(--accent-hover)}
+  .btn-ok{background:var(--ok);color:#fff}
+  .btn-ok:hover{filter:brightness(1.07)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
+  .btn-ghost:hover{border-color:var(--ink-3);background:var(--surface-2)}
+  .btn-danger{background:transparent;color:var(--danger);border-color:var(--line-strong)}
+  .btn-danger:hover{border-color:var(--danger)}
+  .btn-danger.armed{background:var(--danger);color:#fff;border-color:var(--danger)}
+  .btn-small{padding:9px 14px;font-size:13.5px;min-height:44px}
+  .btn-block{width:100%}
+
+  /* ---------- samples & parsed tags ---------- */
+  .examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{border:1px solid var(--line-strong);background:transparent;color:var(--ink);border-radius:8px;padding:10px 14px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;min-height:44px;text-align:left;transition:border-color 150ms var(--ease-out),background-color 150ms var(--ease-out),transform 80ms var(--ease-out)}
+  .chip:hover{border-color:var(--ink-3);background:var(--surface-2)}
+  .chip:active{transform:scale(0.98)}
+  .tags{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;min-height:6px}
+  .tag{display:inline-block;border:1px solid var(--line);color:var(--ink);background:transparent;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:500}
+  .tag.warn{border-color:color-mix(in srgb,var(--warn) 45%,transparent);color:var(--warn);background:var(--surface)}
+  .tag.danger{border-color:color-mix(in srgb,var(--danger) 45%,transparent);color:var(--danger);background:var(--surface)}
+
+  /* ---------- alerts: checklist style ---------- */
+  .brief-warn{display:none;margin-top:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:11px 0;font-size:14px;line-height:1.65;color:var(--ink-2)}
+  .brief-warn.show{display:block}
+  .brief-warn b{color:var(--warn)}
+  .alert-box{margin-top:20px;border-top:1px solid var(--line);padding-top:14px;display:none}
+  .alert-box.show{display:block}
+  .alert-title{font-weight:600;font-size:14px;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;gap:9px}
+  .alert-title::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--warn);flex:0 0 auto}
+  .alert-box.risk .alert-title::before{background:var(--danger)}
+  .alert-box ul{margin:0;padding:0;list-style:none}
+  .alert-box ul li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+  .alert-box ul li:last-child{border-bottom:0;padding-bottom:0}
+
+  /* ---------- reference image ---------- */
+  .img-wrap{margin-top:10px;display:none}
+  .img-wrap.show{display:block}
+  img#prev{width:100%;max-height:520px;object-fit:contain;border-radius:8px;border:1px solid var(--line);display:block;background:var(--surface-2)}
+  .img-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--ink-2);flex-wrap:wrap}
+
+  /* ---------- add-ons & steps ---------- */
+  .addons{margin-top:4px;border-top:1px solid var(--line)}
+  .addon-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;margin:0;font-size:14px;color:var(--ink);font-weight:500}
+  .addon-item input[type="checkbox"]{width:18px;height:18px;margin:0;flex:0 0 auto;accent-color:var(--accent)}
+  .auto-badge{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent);border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .steps{margin:6px 0 0;padding-left:22px}
+  .steps li{margin:7px 0;line-height:1.6;font-size:15px}
+  .steps li::marker{color:var(--ink-3);font-variant-numeric:tabular-nums;font-size:13.5px}
+
+  /* ---------- quote panel ---------- */
+  .price-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:8px}
+  .price{font-size:46px;font-weight:600;letter-spacing:-0.022em;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.1}
+  .price-range{font-size:14.5px;color:var(--ink-2);font-weight:500;font-variant-numeric:tabular-nums}
+  .sample-note{font-size:13px;color:var(--ink-2);line-height:1.6;margin-top:6px}
+  .breakdown{margin:14px 0 0;border-top:1px solid var(--line)}
+  .breakdown .rowline{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.5}
+  .breakdown .rowline span:last-child{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+  .breakdown .total-line{font-weight:600;font-size:15.5px;border-bottom:0;border-top:1px solid var(--line-strong);margin-top:2px;padding-top:11px}
+  details{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+  summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--ink-2);padding:10px 0;min-height:44px;display:flex;align-items:center;transition:color 150ms var(--ease-out)}
+  summary:hover{color:var(--ink)}
+
+  /* ---------- worked example ---------- */
+  .ex-step{margin-top:20px}
+  .ex-label{font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:8px}
+  .ex-brief{border:1px solid var(--line);border-radius:8px;background:var(--surface-2);padding:13px 14px;font-size:15px;line-height:1.65}
+  .ex-arrow{color:var(--accent);line-height:0;margin:12px 0 2px}
+  .ex-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 24px}
+  @media(min-width:640px){.ex-grid{grid-template-columns:repeat(4,1fr)}}
+  .ex-cell{border-top:1px solid var(--line);padding:10px 0 2px}
+  .ex-cell small{display:block;color:var(--ink-3);font-size:12px;font-weight:500;margin-bottom:4px}
+  .ex-cell strong{font-size:14.5px;font-weight:600;line-height:1.4}
+  .ex-missing{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .ex-missing .alert-title{color:var(--ink)}
+  .ex-missing ul{margin:0;padding:0;list-style:none}
+  .ex-missing ul li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+  .ex-missing ul li:last-child{border-bottom:0}
+  .ex-price{font-size:34px;font-weight:600;letter-spacing:-0.022em;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.1}
+
+  /* ---------- orders ---------- */
+  .order{border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:14px;background:var(--surface)}
+  .order.highlight{border-color:var(--accent)}
+  .order-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+  .order-id{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:-0.01em}
+  .order-meta{color:var(--ink-2);font-size:13.5px;margin-top:4px;word-break:break-word;line-height:1.6}
+  .order-total{font-size:14px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tl{display:flex;margin:16px 0 6px}
+  .tl span{flex:1;position:relative;padding:15px 8px 0 0;font-size:12px;line-height:1.4;color:var(--ink-3)}
+  .tl span::before{content:"";position:absolute;top:2px;left:0;width:7px;height:7px;border-radius:50%;background:var(--surface);border:1.5px solid var(--line-strong)}
+  .tl span::after{content:"";position:absolute;top:5.5px;left:11px;right:3px;height:1px;background:var(--line-strong)}
+  .tl span:last-child::after{display:none}
+  .tl span.on{color:var(--ink);font-weight:600}
+  .tl span.on::before{background:var(--accent);border-color:var(--accent)}
+  .order-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .share-box{margin-top:10px;display:flex;gap:8px;align-items:center}
+  .share-box input{font-family:var(--mono);font-size:12.5px;padding:8px 10px;min-height:44px;background:var(--surface-2)}
+  .contact-box{margin-top:16px;padding:13px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);font-size:14px;line-height:1.65;color:var(--ink-2)}
+  .contact-box strong{color:var(--ink)}
+  .done-note{color:var(--ok);font-weight:600;font-size:14px;margin-top:10px}
+  .empty{color:var(--ink-2);font-size:14.5px;line-height:1.65}
+  .summary-preview{margin-top:10px;border:1px dashed var(--line-strong);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word;background:var(--surface-2);color:var(--ink)}
+
+  /* ---------- mobile sticky quote bar ---------- */
+  .mobile-bar{display:none}
+  @media(max-width:959px){
+    .mobile-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;align-items:center;gap:14px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 28px -20px rgba(0,0,0,.25);padding:10px 20px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .mobile-bar .btn{margin-left:auto;flex:0 0 auto}
+  }
+  .mb-info{display:flex;flex-direction:column;min-width:0}
+  .mb-label{font-size:12px;font-weight:500;color:var(--ink-3)}
+  .mb-total{font-size:23px;font-weight:600;letter-spacing:-0.015em;font-variant-numeric:tabular-nums;line-height:1.2;color:var(--ink)}
+
+  /* ---------- toast ---------- */
+  .toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-10px);background:var(--toast-bg);color:var(--toast-ink);padding:11px 18px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.12),0 16px 36px -16px rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity 240ms var(--ease-enter),transform 240ms var(--ease-enter);z-index:99;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- skeleton ---------- */
+  .skeleton{margin-bottom:28px;transition:opacity 300ms var(--ease-out)}
+  .skeleton.hide{opacity:0;pointer-events:none}
+  .sk-row{display:flex;gap:14px;align-items:center}
+  .sk-block,.sk-line,.sk-card{background:var(--line);opacity:.7;animation:skpulse 1150ms var(--ease-out) infinite alternate;border-radius:10px}
+  .sk-logo{width:54px;height:54px;border-radius:13px;flex:0 0 auto}
+  .sk-lines{flex:1;display:grid;gap:8px}
+  .sk-line{height:14px}
+  .sk-line.w55{width:55%}
+  .sk-line.w85{width:85%}
+  .sk-card{height:120px;margin-top:16px}
+  .sk-card.short{height:72px}
+  @keyframes skpulse{to{opacity:.4}}
+
+  footer{color:var(--ink-3);font-size:12.5px;line-height:1.7;margin-top:32px;border-top:1px solid var(--line);padding-top:16px}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="skeleton" id="skeleton" aria-hidden="true">
+    <div class="sk-row"><div class="sk-block sk-logo"></div><div class="sk-lines"><div class="sk-line w55"></div><div class="sk-line w85"></div></div></div>
+    <div class="sk-card"></div>
+    <div class="sk-card short"></div>
+  </div>
+  <header class="hero">
+  <div class="topbar">
+    <div class="brand">
+      <div class="app-icon" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 48 48" fill="none"><path d="M15 31.5h18L15 13.5v18Z" stroke="#fff" stroke-width="2.1" stroke-linejoin="round"/><path d="M19.6 26.9h8l-8-8v8Z" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-linejoin="round"/><path d="M11.5 39.5h25M11.5 36.6v5.8M36.5 36.6v5.8M15.5 39.5h17" stroke="rgba(255,255,255,.55)" stroke-width="1.9" stroke-linecap="round"/></svg></div>
+      <div>
+        <h1 data-i18n="title">CAD Homework Assistant</h1>
+        <p class="tagline" data-i18n="tagline">A quoting desk for freelance CAD drafters. Paste a client's message and get a price range, a list of specs still to confirm, and an order you can track.</p>
+      </div>
+    </div>
+    <div class="langtoggle" id="langToggle" role="group" aria-label="Language / 语言">
+      <span class="lang-thumb" aria-hidden="true"></span>
+      <button type="button" id="langEn" data-testid="lang-en" aria-pressed="true">EN</button>
+      <button type="button" id="langZh" data-testid="lang-zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+
+  <p class="about" data-i18n="about">From real CAD drafting orders on Xianyu and Xiaohongshu. Paste the client's brief and attach a reference image — the page reads out the drawing type, quantity, complexity and deadline, lists what is still missing (units, software version, tolerances), and prices the job from your own rates.</p>
+
+  <div class="notice" data-i18n="notice"><b>Demo — no sign-up, no payment.</b> Reference images are previewed on this device only and never uploaded. Orders are saved in this browser and can be opened on another device with a link code.</div>
+
+  <div class="fallback-note" data-i18n="fallbackNote"><strong>Page not loading?</strong> If this page appears blank or won't open, try a different browser (e.g. Chrome or Safari) and reload. The worked example below shows the complete quoting flow, so you can see how it works even before using the tool.</div>
+
+  <div class="shared-banner" id="sharedBanner" data-testid="shared-banner"></div>
+  </header>
+
+  <div class="layout">
+    <div class="col-main">
+  <section class="card" aria-labelledby="s1h">
+    <h2 id="s1h">
+      <span class="left"><span class="no">01</span><span data-i18n="s1title">Describe the CAD brief</span></span>
+      <span class="badge" id="engineBadge" data-testid="engine-badge">Rule Engine</span>
+    </h2>
+    <label for="desc" data-i18n="descLabel">Client brief / CAD requirements</label>
+    <textarea id="desc" data-testid="brief-input" rows="3" data-i18n-ph="descPh" placeholder="e.g. Need 3 part drawings in SolidWorks, medium complexity, due Friday, with 2D dimension annotations"></textarea>
+    <div class="char-count" id="descCount" aria-live="polite"></div>
+    <p class="hint" data-i18n="examplesHint" style="margin-top:12px">No brief handy? Try a sample:</p>
+    <div class="examples" id="examples"></div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-ghost" id="parse" data-testid="parse-btn" type="button" data-i18n="parseBtn">Parse requirements</button>
+    </div>
+    <div class="tags" id="parsed" data-testid="parsed-tags" aria-live="polite"></div>
+    <div class="brief-warn" id="briefWarn" data-testid="brief-warn" role="alert" data-i18n="briefWarn"></div>
+
+    <div class="alert-box" id="missingBox" data-testid="missing-box" aria-live="polite">
+      <div class="alert-title" data-i18n="missingTitle">Missing engineering specs to confirm before drafting:</div>
+      <ul id="missingList"></ul>
+    </div>
+    <div class="alert-box risk" id="riskBox" data-testid="risk-box" aria-live="polite">
+      <div class="alert-title" data-i18n="riskTitle">Scope / deadline risk alerts:</div>
+      <ul id="riskList"></ul>
+    </div>
+
+    <label for="img" data-i18n="imgLabel">Reference image (previewed locally on this device — never uploaded)</label>
+    <input id="img" data-testid="ref-image-input" type="file" accept="image/*">
+    <div class="img-wrap" id="imgWrap">
+      <img id="prev" data-testid="ref-image-preview" alt="">
+      <div class="img-bar">
+        <span id="imgMeta"></span>
+        <button type="button" class="btn btn-danger btn-small" id="clearImg" data-testid="clear-image-btn" data-i18n="clearImg">Remove image</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label for="type" data-i18n="typeLabel">Drawing type</label>
+        <select id="type" data-testid="select-type">
+          <option value="plan" data-i18n="typePlan">2D floor / plan drawing</option>
+          <option value="part" selected data-i18n="typePart">Part drawing</option>
+          <option value="assembly" data-i18n="typeAssembly">Assembly drawing</option>
+          <option value="model3d" data-i18n="type3d">3D modelling</option>
+        </select>
+      </div>
+      <div>
+        <label for="qty" data-i18n="qtyLabel">Quantity (sheets / parts)</label>
+        <input id="qty" data-testid="input-qty" type="number" min="1" max="999" step="1" value="1" inputmode="numeric">
+        <div class="field-note" id="qtyNote" data-testid="qty-note" role="status"></div>
+      </div>
+      <div>
+        <label for="diff" data-i18n="diffLabel">Complexity</label>
+        <select id="diff" data-testid="select-diff">
+          <option value="1" data-i18n="diffEasy">Simple ×1.0</option>
+          <option value="1.4" selected data-i18n="diffMed">Medium ×1.4</option>
+          <option value="1.9" data-i18n="diffHard">Complex ×1.9</option>
+        </select>
+      </div>
+      <div>
+        <label for="rush" data-i18n="rushLabel">Deadline urgency</label>
+        <select id="rush" data-testid="select-rush">
+          <option value="0" data-i18n="rushNone">Standard (>48h) +0%</option>
+          <option value="0.25" data-i18n="rush48">Within 48h +25%</option>
+          <option value="0.5" data-i18n="rush24">Within 24h +50%</option>
+          <option value="0.8" data-i18n="rush12">Urgent (<12h) +80%</option>
+        </select>
+      </div>
+    </div>
+
+    <label data-i18n="addonsLabel">Optional add-ons</label>
+    <div class="addons">
+      <label class="addon-item"><input type="checkbox" class="addon" data-testid="addon-2d" value="2d_annotations"><span data-i18n="addon2d">3D → 2D engineering drawing (+¥20)</span><span class="auto-badge" data-auto-badge="2d_annotations" data-i18n="autoAdded" hidden>Auto-added</span></label>
+      <label class="addon-item"><input type="checkbox" class="addon" data-testid="addon-src" value="source_file"><span data-i18n="addonSrc">Specific CAD version export (+¥10)</span><span class="auto-badge" data-auto-badge="source_file" data-i18n="autoAdded" hidden>Auto-added</span></label>
+      <label class="addon-item"><input type="checkbox" class="addon" data-testid="addon-render" value="rendering"><span data-i18n="addonRender">Render / exploded view (+¥30)</span><span class="auto-badge" data-auto-badge="rendering" data-i18n="autoAdded" hidden>Auto-added</span></label>
+    </div>
+
+    <h3 data-i18n="stepsTitle">Drafting checklist</h3>
+    <ol class="steps" id="steps"></ol>
+  </section>
+    </div>
+    <aside class="col-side">
+  <section class="card quote-card" aria-labelledby="s2h">
+    <h2 id="s2h"><span class="left"><span class="no">02</span><span data-i18n="s2title">Quote</span></span><span class="badge fallback" id="quoteStateBadge" data-testid="quote-state-badge" data-i18n="quoteSampleBadge">Sample estimate · brief not recognized</span></h2>
+    <div class="price-row">
+      <div class="price" id="total" data-testid="quote-total">¥56</div>
+      <div class="price-range" id="priceRange" data-testid="quote-range">Est. ¥50 – ¥62</div>
+    </div>
+    <div class="sample-note" data-i18n="sampleNote">Minimum order ¥25. The final price is confirmed once the reference drawing has been checked.</div>
+    <p class="hint" data-i18n="discountNote" style="margin:8px 0 0">Volume discount (applied automatically): 3–5 sheets ×0.9 · 6+ sheets ×0.85. Minimum order ¥25.</p>
+    <div class="breakdown" id="breakdown" data-testid="quote-breakdown"></div>
+    <button class="btn btn-ghost btn-block" id="copyQuoteBtn" data-testid="copy-quote-btn" type="button" data-i18n="copyQuote" style="margin-top:16px">Copy quote summary</button>
+    <button class="btn btn-primary btn-block" id="orderBtn" data-testid="generate-order-btn" type="button" data-i18n="orderBtn" style="margin-top:10px">Generate order & quote summary</button>
+    <p class="field-note" id="orderHint" data-testid="order-hint" data-i18n="orderHintLocked" style="margin-top:10px">Add a recognizable brief above, or adjust the quote options manually, to enable order generation.</p>
+    <details>
+      <summary data-i18n="editBase">Drafter Rate Settings (customize base prices)</summary>
+      <div class="grid">
+        <div><label for="base-plan" data-i18n="typePlan">2D floor / plan drawing</label><input class="base" id="base-plan" data-k="plan" type="number" min="0" step="1" value="25" inputmode="numeric"></div>
+        <div><label for="base-part" data-i18n="typePart">Part drawing</label><input class="base" id="base-part" data-k="part" type="number" min="0" step="1" value="40" inputmode="numeric"></div>
+        <div><label for="base-assembly" data-i18n="typeAssembly">Assembly drawing</label><input class="base" id="base-assembly" data-k="assembly" type="number" min="0" step="1" value="75" inputmode="numeric"></div>
+        <div><label for="base-model3d" data-i18n="type3d">3D modelling</label><input class="base" id="base-model3d" data-k="model3d" type="number" min="0" step="1" value="90" inputmode="numeric"></div>
+      </div>
+    </details>
+  </section>
+    </aside>
+  </div>
+
+  <section class="card example-card" aria-labelledby="exh" data-testid="example-section">
+    <h2 id="exh">
+      <span class="left"><span class="no">EX</span><span data-i18n="exTitle">Example — the full flow at a glance</span></span>
+      <span class="badge" data-i18n="exBadge">Worked example</span>
+    </h2>
+    <p class="hint" data-i18n="exHint">One worked example, shown in full: a client brief, what is read from it, what is still missing, and the quote that comes out.</p>
+
+    <div class="ex-step">
+      <div class="ex-label" data-i18n="exStep1">1 · Client brief</div>
+      <div class="ex-brief" data-i18n="exBrief">Mechanical drafting brief: 3 part drawings, medium complexity, due Friday, full dimension annotations</div>
+    </div>
+    <div class="ex-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m0 0l-6-6m6 6l6-6"/></svg></div>
+
+    <div class="ex-step">
+      <div class="ex-label" data-i18n="exStep2">2 · Parsed automatically</div>
+      <div class="ex-grid">
+        <div class="ex-cell"><small data-i18n="exTypeLabel">Drawing type</small><strong data-i18n="exTypeVal">Part drawing</strong></div>
+        <div class="ex-cell"><small data-i18n="exQtyLabel">Quantity</small><strong data-i18n="exQtyVal">3 sheets</strong></div>
+        <div class="ex-cell"><small data-i18n="exDiffLabel">Complexity</small><strong data-i18n="exDiffVal">Medium ×1.4</strong></div>
+        <div class="ex-cell"><small data-i18n="exRushLabel">Deadline</small><strong data-i18n="exRushVal">Due Friday · Standard +0%</strong></div>
+      </div>
+      <div class="ex-missing">
+        <div class="alert-title" data-i18n="exMissingTitle">Missing specs flagged before drafting:</div>
+        <ul>
+          <li data-i18n="exMissing1">Unit system not specified (mm or inch)</li>
+          <li data-i18n="exMissing2">Target CAD software &amp; version not specified (e.g. AutoCAD 2018 / SolidWorks 2022)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ex-arrow" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15m0 0l-6-6m6 6l6-6"/></svg></div>
+
+    <div class="ex-step">
+      <div class="ex-label" data-i18n="exStep3">3 · Itemised quote</div>
+      <div class="price-row">
+        <div class="ex-price">¥151</div>
+        <div class="price-range" data-i18n="exRange">Est. ¥135 – ¥167</div>
+      </div>
+      <div class="breakdown">
+        <div class="rowline"><span data-i18n="exLineBase">Base price · Part drawing</span><span data-i18n="exValBase">¥40 / sheet</span></div>
+        <div class="rowline"><span data-i18n="exLineQty">Quantity</span><span data-i18n="exValQty">× 3 sheets</span></div>
+        <div class="rowline"><span data-i18n="exLineDiff">Complexity multiplier</span><span>× 1.4</span></div>
+        <div class="rowline"><span data-i18n="exLineDisc">Volume discount</span><span>× 0.9</span></div>
+        <div class="rowline total-line"><span data-i18n="exLineTotal">Estimated total</span><span>¥151</span></div>
+      </div>
+      <p class="sample-note" style="margin-top:10px" data-i18n="exNote">Minimum order ¥25. Final price confirmed after reviewing the reference drawing — then generate an order in step 03 below and copy the summary into chat.</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s3h">
+    <h2 id="s3h"><span class="left"><span class="no">03</span><span data-i18n="s3title">Create & share order</span></span></h2>
+    <p class="hint" data-i18n="orderHint">Generate a structured order number, copy the summary straight into chat (Xianyu / Xiaohongshu), or share a cross-device tracking link.</p>
+    <div class="contact-box" data-i18n="contactBox">
+      <strong>Ready to book a real CAD order?</strong> Copy the generated order summary below and send it via Xianyu / Xiaohongshu DM to confirm reference drawings and lock in your slot.
+    </div>
+
+    <div id="orders" data-testid="orders-list" style="margin-top:6px"></div>
+  </section>
+
+  <footer data-i18n="footer">CAD Homework Assistant — built for Merry Shipmas. Quoting and order records for freelance CAD drafting.</footer>
+</main>
+<div class="mobile-bar">
+  <div class="mb-info"><span class="mb-label" data-i18n="s2title">Quote</span><span class="mb-total" id="mobileTotal">¥56</span></div>
+  <button class="btn btn-primary" id="mobileOrderBtn" data-testid="mobile-order-btn" type="button" data-i18n="orderBtnShort">Generate order</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(global){
+  "use strict";
+
+  var DEFAULT_BASES = { plan: 25, part: 40, assembly: 75, model3d: 90 };
+  var ADDON_PRICES = { "2d_annotations": 20, "source_file": 10, "rendering": 30 };
+  var MIN_ORDER_PRICE = 25;
+  var MAX_QTY = 999;
+  var VALID_TYPES = ["plan", "part", "assembly", "model3d"];
+
+  function clampInt(val, min, max, fallback){
+    var n = parseInt(val, 10);
+    if (!Number.isFinite(n)) return fallback;
+    if (n < min) return min;
+    if (n > max) return max;
+    return n;
+  }
+
+  function sanitizeBases(raw){
+    var out = {};
+    for (var i = 0; i < VALID_TYPES.length; i++){
+      var k = VALID_TYPES[i];
+      var v = raw && raw[k] !== undefined ? Number(raw[k]) : DEFAULT_BASES[k];
+      out[k] = Number.isFinite(v) && v >= 0 && v <= 100000 ? Math.round(v) : DEFAULT_BASES[k];
+    }
+    return out;
+  }
+
+  function calculateQuote(params, baseRates){
+    var b = sanitizeBases(baseRates);
+    var type = VALID_TYPES.indexOf(params && params.type) >= 0 ? params.type : "part";
+    var qty = clampInt(params && params.qty, 1, MAX_QTY, 1);
+    var diffRaw = Number(params && params.diff);
+    var diff = Number.isFinite(diffRaw) && diffRaw >= 1 && diffRaw <= 5 ? diffRaw : 1.4;
+    var rushRateRaw = Number(params && params.rushRate);
+    var rushRate = Number.isFinite(rushRateRaw) && rushRateRaw >= 0 && rushRateRaw <= 3 ? rushRateRaw : 0;
+
+    var base = b[type];
+    var qtyDiscount = qty >= 6 ? 0.85 : (qty >= 3 ? 0.9 : 1);
+    var rawWork = base * qty * diff * qtyDiscount;
+    var workTotal = Math.max(MIN_ORDER_PRICE, Math.round(rawWork));
+
+    var addonsList = Array.isArray(params && params.addons) ? params.addons : [];
+    var seen = {};
+    var addonsTotal = 0;
+    var validAddons = [];
+    for (var i = 0; i < addonsList.length; i++){
+      var a = addonsList[i];
+      if (ADDON_PRICES[a] && !seen[a]){
+        seen[a] = true;
+        validAddons.push(a);
+        addonsTotal += ADDON_PRICES[a];
+      }
+    }
+
+    var rushFee = Math.round((workTotal + addonsTotal) * rushRate);
+    var total = Math.max(MIN_ORDER_PRICE, Math.round(workTotal + addonsTotal + rushFee));
+    var minPrice = Math.max(MIN_ORDER_PRICE, Math.floor(total * 0.9));
+    var maxPrice = Math.max(total, Math.ceil(total * 1.1));
+
+    return {
+      type: type,
+      qty: qty,
+      diff: diff,
+      rushRate: rushRate,
+      base: base,
+      qtyDiscount: qtyDiscount,
+      workTotal: workTotal,
+      addons: validAddons,
+      addonsTotal: addonsTotal,
+      rushFee: rushFee,
+      total: total,
+      minPrice: minPrice,
+      maxPrice: maxPrice
+    };
+  }
+
+  function detectMissingAndRisks(text, parsed){
+    var raw = String(text || "");
+    var missing = [];
+    var risks = [];
+
+    if (!/(?:mm|cm|inch|in\.|毫米|厘米|英寸|公制|英制)/i.test(raw)){
+      missing.push({ en: "Unit system not specified (mm or inch)", zh: "未说明尺寸单位（毫米 mm / 英寸 inch）" });
+    }
+    if (!/(?:autocad|solidworks|sw\b|catia|ug|nx|creo|proe|inventor|fusion|revit|dwg|step|stp|sldprt)/i.test(raw)){
+      missing.push({ en: "Target CAD software & version not specified (e.g. AutoCAD 2018 / SolidWorks 2022)", zh: "未说明目标 CAD 软件及版本（如 AutoCAD / SolidWorks 2022）" });
+    }
+    if ((parsed.type === "part" || parsed.type === "assembly") && !/(?:公差|标注|视图|三视图|剖视|tolerance|gd&t|dimension|annotation|section|bom)/i.test(raw)){
+      missing.push({ en: "Unclear if 2D engineering views, tolerances, or BOM are required", zh: "未明确是否需要三视图、尺寸公差或明细表（BOM）" });
+    }
+    if (!/(?:明天|今晚|周五|周[一二三四五六日天]|下周|\d+\s*(?:小时|天|h|hr|hours|days)|tomorrow|tonight|friday|monday|tuesday|wednesday|thursday|saturday|sunday|next\s*week|urgent|rush|asap)/i.test(raw)){
+      missing.push({ en: "Exact delivery deadline not mentioned", zh: "未说明具体截止交付时间" });
+    }
+
+    if (/(?:有限元|仿真|流体|热分析|加工路径|刀路|fea|cfd|ansys|abaqus|cam\b|cnc\s*program)/i.test(raw)){
+      risks.push({ en: "Mentions FEA/CFD/CAM simulation — confirm scope before quoting", zh: "提及有限元/流体仿真或 CNC 刀路，超出常规制图范围，需单独报价" });
+    }
+    if (parsed.type === "assembly" && parsed.diff >= 1.9 && parsed.rushRate >= 0.8){
+      risks.push({ en: "Complex assembly with <12h deadline — high delivery risk, verify feasibility", zh: "复杂装配图 + 12 小时内特急交付风险较高，请先核对图纸可行性" });
+    }
+
+    return { missing: missing.slice(0, 4), risks: risks.slice(0, 3) };
+  }
+
+  var CN_DIGITS = { "一": 1, "二": 2, "两": 2, "俩": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
+  function parseCnNum(s){
+    if (!s) return null;
+    if (s === "十") return 10;
+    var idx = s.indexOf("十");
+    if (idx === -1){
+      return s.length === 1 && CN_DIGITS[s] !== undefined ? CN_DIGITS[s] : null;
+    }
+    var tens = idx === 0 ? 1 : CN_DIGITS[s.slice(0, idx)];
+    var ones = idx === s.length - 1 ? 0 : CN_DIGITS[s.slice(idx + 1)];
+    if (tens === undefined || ones === undefined) return null;
+    return tens * 10 + ones;
+  }
+
+  function ruleParseBrief(text){
+    var raw = String(text || "");
+    var type = "part";
+    var typeMatched = false;
+    if (/装配|assembly/i.test(raw)) { type = "assembly"; typeMatched = true; }
+    else if (/三维|建模|3\s*d|3d\s*model|modelling|modeling|solidworks/i.test(raw)) { type = "model3d"; typeMatched = true; }
+    else if (/零件|part\s*drawing|part\s*drawings/i.test(raw)) { type = "part"; typeMatched = true; }
+    else if (/平面|户型|floor\s*plan|plan\s*drawing/i.test(raw)) { type = "plan"; typeMatched = true; }
+
+    var qty = 1;
+    var qtyMatched = false;
+    var qtyRaw = null;
+    var qtyClamped = false;
+    var m = raw.match(/(?:^|[^\d])(\d{1,4})\s*(?:张|幅|个|件|份|sheets?|drawings?|plans?|parts?)/i)
+         || raw.match(/(?:^|\s)(\d{1,4})\s+(?:part|assembly|floor|plan|simple|3d)/i);
+    if (m){
+      qtyRaw = parseInt(m[1], 10);
+    } else {
+      var cm = raw.match(/(十[一二三四五六七八九]?|[一二三四五六七八九两俩]十[一二三四五六七八九]?|[一二三四五六七八九两俩])\s*(?:张|幅|个|件|份)/);
+      if (cm){
+        var cn = parseCnNum(cm[1]);
+        if (cn !== null) qtyRaw = cn;
+      }
+    }
+    if (qtyRaw !== null && Number.isFinite(qtyRaw)){
+      qtyMatched = true;
+      if (qtyRaw > MAX_QTY){ qty = MAX_QTY; qtyClamped = true; }
+      else if (qtyRaw < 1){ qty = 1; qtyClamped = true; }
+      else qty = qtyRaw;
+    }
+
+    var diff = 1.4;
+    var diffMatched = false;
+    if (/简单|容易|基础|\bsimple\b|\beasy\b|\bbasic\b/i.test(raw)) { diff = 1; diffMatched = true; }
+    else if (/中等|常规|标准|\bmedium\b|\bstandard\b|\bregular\b|\bmoderate\b/i.test(raw)) { diff = 1.4; diffMatched = true; }
+    else if (/复杂|难|曲面|爆炸图|\bcomplex\b|\bcomplicated\b|\bhard\b|\bdifficult\b|\bsurface\b|\bexploded\b/i.test(raw)) { diff = 1.9; diffMatched = true; }
+
+    var rushRate = 0;
+    var rushMatched = false;
+    if (/不急|不加急|下周|\bnext\s*week\b|\bno\s*rush\b|\bnot\s*urgent\b/i.test(raw)) { rushRate = 0; rushMatched = true; }
+    else if (/12\s*(?:小时|h|hr|hours)|今晚|马上|立刻|通宵|\btonight\b|\bwithin\s*12\b/i.test(raw)) { rushRate = 0.8; rushMatched = true; }
+    else if (/明天|24\s*(?:小时|h|hr|hours)|加急|\btomorrow\b|\burgent\b|\brush\b|\basap\b/i.test(raw)) { rushRate = 0.5; rushMatched = true; }
+    else if (/48\s*(?:小时|h|hr|hours)|后天|2\s*days|\b48h\b/i.test(raw)) { rushRate = 0.25; rushMatched = true; }
+
+    var addons = [];
+    if (/工程图|三视图|标注|2d\s*(?:drawing|annotation)|dimension\s*annotation/i.test(raw) && type === "model3d") addons.push("2d_annotations");
+    if (/源文件|低版本|指定版本|2018|2020|2022|source\s*file|sldprt|dwg/i.test(raw)) addons.push("source_file");
+    if (/渲染|爆炸|render|exploded/i.test(raw)) addons.push("rendering");
+
+    var baseObj = {
+      type: type, qty: qty, qtyRaw: qtyRaw, qtyClamped: qtyClamped, diff: diff, rushRate: rushRate, addons: addons,
+      matchedCount: (typeMatched?1:0)+(qtyMatched?1:0)+(diffMatched?1:0)+(rushMatched?1:0),
+      source: "rule"
+    };
+    var checks = detectMissingAndRisks(raw, baseObj);
+    baseObj.missing_info = checks.missing;
+    baseObj.risk_flags = checks.risks;
+    return baseObj;
+  }
+
+  function toBase64Url(str){
+    var bytes;
+    if (typeof TextEncoder !== "undefined"){
+      bytes = new TextEncoder().encode(str);
+    } else {
+      var utf8 = unescape(encodeURIComponent(str));
+      bytes = new Uint8Array(utf8.length);
+      for (var i = 0; i < utf8.length; i++) bytes[i] = utf8.charCodeAt(i);
+    }
+    var bin = "";
+    for (var j = 0; j < bytes.length; j++) bin += String.fromCharCode(bytes[j]);
+    var b64 = (typeof btoa === "function") ? btoa(bin) : Buffer.from(bytes).toString("base64");
+    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function fromBase64Url(b64url){
+    var b64 = String(b64url || "").replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    var bytes;
+    if (typeof atob === "function"){
+      var bin = atob(b64);
+      bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    } else {
+      bytes = new Uint8Array(Buffer.from(b64, "base64"));
+    }
+    if (typeof TextDecoder !== "undefined"){
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    }
+    var s = "";
+    for (var j = 0; j < bytes.length; j++) s += String.fromCharCode(bytes[j]);
+    return decodeURIComponent(escape(s));
+  }
+
+  function encodeOrderToHash(order){
+    if (!order || !order.id) return "";
+    var compact = {
+      id: String(order.id).slice(0, 32),
+      type: VALID_TYPES.indexOf(order.type) >= 0 ? order.type : "part",
+      qty: clampInt(order.qty, 1, MAX_QTY, 1),
+      total: Math.max(MIN_ORDER_PRICE, Math.round(Number(order.total) || MIN_ORDER_PRICE)),
+      minPrice: Math.max(MIN_ORDER_PRICE, Math.round(Number(order.minPrice) || MIN_ORDER_PRICE)),
+      maxPrice: Math.max(MIN_ORDER_PRICE, Math.round(Number(order.maxPrice) || MIN_ORDER_PRICE)),
+      stage: clampInt(order.stage, 0, 3, 0),
+      when: String(order.when || "").slice(0, 32),
+      summary: String(order.summary || "").slice(0, 180)
+    };
+    return "#order=" + toBase64Url(JSON.stringify(compact));
+  }
+
+  function decodeOrderFromHash(hashStr){
+    var raw = String(hashStr || "");
+    var idx = raw.indexOf("#order=");
+    if (idx === -1) return null;
+    var token = raw.slice(idx + 7).split("&")[0];
+    if (!token || token.length > 2000) return null;
+    try {
+      var parsed = JSON.parse(fromBase64Url(token));
+      if (!parsed || typeof parsed !== "object" || !parsed.id) return null;
+      return {
+        id: String(parsed.id).slice(0, 32),
+        type: VALID_TYPES.indexOf(parsed.type) >= 0 ? parsed.type : "part",
+        qty: clampInt(parsed.qty, 1, MAX_QTY, 1),
+        total: Math.max(MIN_ORDER_PRICE, Math.round(Number(parsed.total) || MIN_ORDER_PRICE)),
+        minPrice: Math.max(MIN_ORDER_PRICE, Math.round(Number(parsed.minPrice) || MIN_ORDER_PRICE)),
+        maxPrice: Math.max(MIN_ORDER_PRICE, Math.round(Number(parsed.maxPrice) || MIN_ORDER_PRICE)),
+        stage: clampInt(parsed.stage, 0, 3, 0),
+        when: String(parsed.when || "").slice(0, 32),
+        summary: String(parsed.summary || "").slice(0, 180)
+      };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function esc(s){
+    return String(s === undefined || s === null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  global.CAD_CORE = {
+    DEFAULT_BASES: DEFAULT_BASES,
+    ADDON_PRICES: ADDON_PRICES,
+    MIN_ORDER_PRICE: MIN_ORDER_PRICE,
+    MAX_QTY: MAX_QTY,
+    calculateQuote: calculateQuote,
+    ruleParseBrief: ruleParseBrief,
+    encodeOrderToHash: encodeOrderToHash,
+    decodeOrderFromHash: decodeOrderFromHash,
+    esc: esc
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+if (typeof document !== "undefined"){
+(function(){
+  var CORE = window.CAD_CORE;
+  var $ = function(id){ return document.getElementById(id); };
+
+  var I18N = {
+    en: {
+      title: "CAD Homework Assistant",
+      tagline: "A quoting desk for freelance CAD drafters. Paste a client's message and get a price range, a list of specs still to confirm, and an order you can track.",
+      about: "From real CAD drafting orders on Xianyu and Xiaohongshu. Paste the client's brief and attach a reference image — the page reads out the drawing type, quantity, complexity and deadline, lists what is still missing (units, software version, tolerances), and prices the job from your own rates.",
+      notice: "<b>Demo — no sign-up, no payment.</b> Reference images are previewed on this device only and never uploaded. Orders are saved in this browser and can be opened on another device with a link code.",
+      fallbackNote: "<strong>Page not loading?</strong> If this page appears blank or won't open, try a different browser (e.g. Chrome or Safari) and reload. The worked example below shows the complete quoting flow, so you can see how it works even before using the tool.",
+      exTitle: "Example — the full flow at a glance",
+      exBadge: "Worked example",
+      exHint: "One worked example, shown in full: a client brief, what is read from it, what is still missing, and the quote that comes out.",
+      exStep1: "1 · Client brief",
+      exBrief: "Mechanical drafting brief: 3 part drawings, medium complexity, due Friday, full dimension annotations",
+      exStep2: "2 · Parsed automatically",
+      exTypeLabel: "Drawing type",
+      exTypeVal: "Part drawing",
+      exQtyLabel: "Quantity",
+      exQtyVal: "3 sheets",
+      exDiffLabel: "Complexity",
+      exDiffVal: "Medium ×1.4",
+      exRushLabel: "Deadline",
+      exRushVal: "Due Friday · Standard +0%",
+      exMissingTitle: "Missing specs flagged before drafting:",
+      exMissing1: "Unit system not specified (mm or inch)",
+      exMissing2: "Target CAD software & version not specified (e.g. AutoCAD 2018 / SolidWorks 2022)",
+      exStep3: "3 · Itemised quote",
+      exRange: "Est. ¥135 – ¥167",
+      exLineBase: "Base price · Part drawing",
+      exLineQty: "Quantity",
+      exLineDiff: "Complexity multiplier",
+      exLineDisc: "Volume discount",
+      exLineTotal: "Estimated total",
+      exValBase: "¥40 / sheet",
+      exValQty: "× 3 sheets",
+      exNote: "Minimum order ¥25. Final price confirmed after reviewing the reference drawing — then generate an order in step 03 below and copy the summary into chat.",
+      s1title: "Describe the CAD brief",
+      descLabel: "Client brief / CAD requirements",
+      descPh: "e.g. Need 3 part drawings in SolidWorks, medium complexity, due Friday, with 2D dimension annotations",
+      examplesHint: "No brief handy? Try a sample:",
+      parseBtn: "Parse requirements",
+      missingTitle: "Missing engineering specs to confirm before drafting:",
+      riskTitle: "Scope / deadline risk alerts:",
+      imgLabel: "Reference image (previewed locally on this device — never uploaded)",
+      imgAlt: "Reference image preview",
+      clearImg: "Remove image",
+      typeLabel: "Drawing type",
+      typePlan: "2D floor / plan drawing",
+      typePart: "Part drawing",
+      typeAssembly: "Assembly drawing",
+      type3d: "3D modelling",
+      qtyLabel: "Quantity (sheets / parts)",
+      diffLabel: "Complexity",
+      diffEasy: "Simple ×1.0",
+      diffMed: "Medium ×1.4",
+      diffHard: "Complex ×1.9",
+      rushLabel: "Deadline urgency",
+      rushNone: "Standard (>48h) +0%",
+      rush48: "Within 48h +25%",
+      rush24: "Within 24h +50%",
+      rush12: "Urgent (<12h) +80%",
+      addonsLabel: "Optional add-ons",
+      addon2d: "3D → 2D engineering drawing (+¥20)",
+      addonSrc: "Specific CAD version export (+¥10)",
+      addonRender: "Render / exploded view (+¥30)",
+      stepsTitle: "Drafting checklist",
+      s2title: "Quote",
+      sampleNote: "Minimum order ¥25. The final price is confirmed once the reference drawing has been checked.",
+      editBase: "Drafter Rate Settings (customize base prices)",
+      lineBase: "Base price",
+      lineQty: "Quantity",
+      lineDiff: "Complexity multiplier",
+      lineDisc: "Volume discount",
+      lineWork: "Drafting subtotal (min ¥25)",
+      lineAddons: "Add-ons",
+      lineRush: "Urgency surcharge",
+      lineTotal: "Estimated total",
+      perSheet: "/ sheet",
+      sheets: "sheets",
+      sheet: "sheet",
+      diffTag: "Complexity",
+      rushTag: "Rush",
+      qtyCapped: "Quantity exceeds the maximum of 999 — calculated at 999, shown everywhere consistently.",
+      qtyFixed: "Quantity can't be below 1 — reset to 1.",
+      qtyInvalid: "Invalid quantity — restored to the last valid value.",
+      briefWarn: "<b>Brief not recognized yet.</b> Add the drawing type, quantity, complexity or deadline — until then the quote below is only a default sample estimate, not priced from your request.",
+      quoteSampleBadge: "Sample estimate · brief not recognized",
+      orderHintLocked: "Add a recognizable brief above, or adjust the quote options manually, to enable order generation.",
+      copyQuote: "Copy quote summary",
+      discountNote: "Volume discount (applied automatically): 3–5 sheets ×0.9 · 6+ sheets ×0.85. Minimum order ¥25.",
+      autoAdded: "Auto-added",
+      confirmDelete: "Tap again to confirm",
+      previewSummary: "Preview summary",
+      estRange: "Est. ",
+      s3title: "Create & share order",
+      orderHint: "Generate a structured order number, copy the summary straight into chat (Xianyu / Xiaohongshu), or copy the order link code to open the same order on another device.",
+      orderBtn: "Generate order & quote summary",
+      orderBtnShort: "Generate order",
+      contactBox: "<strong>Ready to book a real CAD order?</strong> Copy the generated order summary below and send it via Xianyu / Xiaohongshu DM to confirm reference drawings and lock in your slot.",
+      noOrders: "No orders yet. Set the quote above and tap “Generate order & quote summary” — your order card, chat summary, and tracking link will appear here.",
+      copySummary: "Copy summary for chat",
+      copyLink: "Copy link code",
+      copied: "Copied to clipboard!",
+      advance: "Move to",
+      remove: "Delete",
+      done: "Completed",
+      created: "Created",
+      parseNone: "No keywords matched — adjust parameters manually below",
+      sharedNotice: "Loaded shared order from link: ",
+      engineRule: "Local Rule Engine",
+      footer: "CAD Homework Assistant — built for Merry Shipmas. Quoting and order records for freelance CAD drafting.",
+      stages: ["Pending", "Drafting", "In review", "Completed"],
+      examples: [
+        "Mechanical drafting brief: 3 part drawings, medium complexity, due Friday, full dimension annotations",
+        "One gearbox assembly drawing, very complex with exploded view, needed within 12 hours urgent",
+        "5 simple 2D floor plans, mm units, AutoCAD 2018, no rush next week"
+      ],
+      exampleLabels: ["Sample 1 · Part drawings ×3", "Sample 2 · Complex assembly (<12h)", "Sample 3 · 2D plans ×5 (volume discount)"],
+      steps: {
+        plan: ["Confirm scale, sheet size and layer standards", "Draw axes and outer boundary", "Add internal geometry and annotations", "Verify dimensions and title block", "Export PDF & CAD file and self-check"],
+        part: ["Analyze part geometry and select primary view", "Draft front, top and side orthographic views", "Add section views and local details", "Annotate dimensions, tolerances and roughness", "Complete title block and self-check"],
+        assembly: ["Review part list and mating relationships", "Assemble components in functional sequence", "Define section views and clearance checks", "Number balloons and complete BOM table", "Annotate envelope dimensions and self-check"],
+        model3d: ["Plan feature tree and datum references", "Build base features (extrude / revolve / sweep)", "Add fillets, chamfers, holes and patterns", "Run interference check in assembly", "Export neutral STEP / native CAD or renders"]
+      }
+    },
+    zh: {
+      title: "CAD 作业助手",
+      tagline: "给接单绘师用的报价台。粘贴客户发来的需求，得到一个报价区间、一份还需确认的参数清单，和一张可以跟进的订单。",
+      about: "来自闲鱼、小红书上真实的 CAD 接单流程。粘贴客户的需求、附上参考图，页面会读出图纸类型、数量、复杂度和交期，列出还缺的参数（单位、软件版本、公差），再按你设定的单价算出报价。",
+      notice: "<b>演示版——不用注册，不收款。</b>参考图只在这台设备上预览，不会上传；订单保存在这个浏览器里，可以用链接码在另一台设备打开。",
+      fallbackNote: "<strong>页面打不开？</strong>如果页面空白或无法打开，请换一个浏览器（如 Chrome 或 Safari）重试。下方示例完整展示了报价流程，不用打开工具也能先看懂怎么用。",
+      exTitle: "示例 — 一眼看懂完整流程",
+      exBadge: "完整示例",
+      exHint: "一个完整示例，直接摆在页面里：一条客户需求、解析出的参数、还缺的信息，和最后的报价。",
+      exStep1: "1 · 客户需求原文",
+      exBrief: "机械制图作业：3 张零件图，中等难度，周五前交，要带完整尺寸标注",
+      exStep2: "2 · 自动解析结果",
+      exTypeLabel: "图纸类型",
+      exTypeVal: "零件图",
+      exQtyLabel: "数量",
+      exQtyVal: "3 张",
+      exDiffLabel: "复杂度",
+      exDiffVal: "中等 ×1.4",
+      exRushLabel: "时限",
+      exRushVal: "周五前交 · 不加急 +0%",
+      exMissingTitle: "开工前缺项提醒：",
+      exMissing1: "未说明尺寸单位（毫米 mm / 英寸 inch）",
+      exMissing2: "未说明目标 CAD 软件及版本（如 AutoCAD 2018 / SolidWorks 2022）",
+      exStep3: "3 · 报价明细与区间",
+      exRange: "预估区间 ¥135 – ¥167",
+      exLineBase: "基础单价 · 零件图",
+      exLineQty: "数量",
+      exLineDiff: "复杂度系数",
+      exLineDisc: "多张阶梯折扣",
+      exLineTotal: "预估总价",
+      exValBase: "¥40 / 张",
+      exValQty: "× 3 张",
+      exNote: "起步价 ¥25；最终价格以核对参考图后确认为准——确认后在下方第 03 步生成订单，一键复制报价单发到聊天里。",
+      s1title: "填写制图需求",
+      descLabel: "需求描述 / 作业要求",
+      descPh: "例如：周五前要 3 张零件图，中等难度，SolidWorks 2022，带三视图尺寸标注",
+      examplesHint: "手边没有现成需求？点一条示例试试：",
+      parseBtn: "解析需求",
+      missingTitle: "开工前需确认的缺失工程参数：",
+      riskTitle: "范围 / 交期风险提示：",
+      imgLabel: "参考图（仅本机预览，绝不上传服务器）",
+      imgAlt: "参考图预览",
+      clearImg: "移除图片",
+      typeLabel: "图纸类型",
+      typePlan: "2D 平面图",
+      typePart: "零件图",
+      typeAssembly: "装配图",
+      type3d: "三维建模",
+      qtyLabel: "数量（张 / 件）",
+      diffLabel: "复杂度",
+      diffEasy: "简单 ×1.0",
+      diffMed: "中等 ×1.4",
+      diffHard: "复杂 ×1.9",
+      rushLabel: "交期加急",
+      rushNone: "不加急 (>48h) +0%",
+      rush48: "48 小时内 +25%",
+      rush24: "24 小时内 +50%",
+      rush12: "12 小时特急 +80%",
+      addonsLabel: "可选附加项",
+      addon2d: "3D 转 2D 工程图标注 (+¥20)",
+      addonSrc: "指定 CAD 版本源文件 (+¥10)",
+      addonRender: "渲染图 / 爆炸视图 (+¥30)",
+      stepsTitle: "画图步骤自查清单",
+      s2title: "报价",
+      sampleNote: "起步价 ¥25。最终价格以核对参考图后确认为准。",
+      editBase: "绘师调价模式（自定义单价）",
+      lineBase: "基础单价",
+      lineQty: "数量",
+      lineDiff: "复杂度系数",
+      lineDisc: "多张阶梯折扣",
+      lineWork: "制图小计（起步 ¥25）",
+      lineAddons: "附加项",
+      lineRush: "加急费用",
+      lineTotal: "预估总价",
+      perSheet: "/ 张",
+      sheets: "张",
+      sheet: "张",
+      diffTag: "难度系数",
+      rushTag: "加急",
+      qtyCapped: "数量超过上限 999，已按 999 计算，输入框、徽章与报价保持一致。",
+      qtyFixed: "数量不能小于 1，已自动修正为 1。",
+      qtyInvalid: "数量无效，已恢复为上一个有效值。",
+      briefWarn: "<b>需求还没识别出来。</b>请补上图纸类型、数量、难度或交期等关键词；在此之前，下方报价只是默认示例估价，不是按你的需求算的。",
+      quoteSampleBadge: "示例估价 · 需求未识别",
+      orderHintLocked: "先在上方补全可识别的需求，或手动调整报价选项，才能生成订单。",
+      copyQuote: "复制报价单",
+      discountNote: "多张阶梯折扣（自动生效）：3–5 张 ×0.9 · 6 张及以上 ×0.85；起步价 ¥25。",
+      autoAdded: "已自动添加",
+      confirmDelete: "再点一次确认删除",
+      previewSummary: "预览摘要",
+      estRange: "预估区间 ",
+      s3title: "生成订单与分享",
+      orderHint: "一键生成订单号，直接复制结构化报价单发闲鱼/小红书私信，或复制订单链接码，在另一台设备接在本页地址后打开同一订单。",
+      orderBtn: "生成订单号与报价单",
+      orderBtnShort: "生成订单",
+      contactBox: "<strong>正式接单 / 确认排期：</strong>点击下方「复制报价单发闲鱼/小红书」，粘贴到聊天框并附上参考图，核对无误后即可安排画图。",
+      noOrders: "还没有订单。在上方定好参数后点击「生成订单号与报价单」，订单卡片、聊天报价文本和分享链接会出现在这里。",
+      copySummary: "复制报价单发闲鱼/小红书",
+      copyLink: "复制链接码",
+      copied: "已复制到剪贴板！",
+      advance: "推进到",
+      remove: "删除",
+      done: "已完成",
+      created: "创建于",
+      parseNone: "未匹配到明确关键词，可在下方手动微调",
+      sharedNotice: "已从分享链接恢复订单：",
+      engineRule: "本地规则引擎",
+      footer: "CAD 作业助手——Merry Shipmas 参赛作品。给自由绘师用的报价与订单记录工具。",
+      stages: ["待确认", "画图中", "待验收", "已完成"],
+      examples: [
+        "机械制图作业：3 张零件图，中等难度，周五前交，要带完整尺寸标注",
+        "减速器装配图 1 张，非常复杂带爆炸图，12 小时内特急要",
+        "简单平面图 5 张，毫米单位，AutoCAD 2018，不急下周交就行"
+      ],
+      exampleLabels: ["示例 1 · 零件图 ×3", "示例 2 · 复杂装配图特急", "示例 3 · 平面图 ×5 阶梯折扣"],
+      steps: {
+        plan: ["确认比例、图幅与图层规范", "画轴线与外轮廓", "补内部结构与门窗细节", "标注尺寸、文字与图框", "导出 PDF 与源文件并自查"],
+        part: ["读懂零件结构与主视图方向", "画主视图、俯视图、左视图", "补剖视与局部细节", "标注尺寸、公差与表面粗糙度", "填标题栏并导出自查"],
+        assembly: ["列零件清单与装配关系", "按装配顺序逐件落位", "处理配合面与剖视表达", "编零件序号并填明细表", "标注总体尺寸并导出自查"],
+        model3d: ["拆解形体，定建模顺序", "逐特征拉伸/旋转/扫掠", "倒角、圆角与孔位处理", "装配约束与干涉检查", "导出 STEP/源文件或渲染图"]
+      }
+    }
+  };
+
+  var lang = "en";
+  var STORE_ORDERS = "cad-assistant-orders-v2";
+  var STORE_RATES = "cad-assistant-rates-v2";
+  var STORE_DRAFT = "cad-assistant-draft-v2";
+  var lastParse = null;
+  var manualOverride = false;
+  var lastValidQty = 1;
+  var orders = [];
+  var lastMissing = [];
+  var lastRisks = [];
+  var highlightOrderId = null;
+  var toastTimer = null;
+
+  function t(){ return I18N[lang]; }
+  function typeName(k){ var d = t(); return k === "plan" ? d.typePlan : k === "part" ? d.typePart : k === "assembly" ? d.typeAssembly : d.type3d; }
+  function fmt(n){ return "¥" + Math.round(n).toLocaleString("en-US"); }
+
+  function fmtBytes(n){
+    if (!Number.isFinite(n) || n < 0) return "0 B";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1).replace(/\.0$/, "") + " KB";
+    return (n / (1024 * 1024)).toFixed(2).replace(/\.?0+$/, "") + " MB";
+  }
+
+  function sheetWord(n){ var d = t(); return lang === "en" ? (n === 1 ? d.sheet : d.sheets) : d.sheets; }
+
+  function formQty(){
+    var n = parseInt($("qty").value, 10);
+    if (!Number.isFinite(n)) return 1;
+    if (n < 1) return 1;
+    if (n > CORE.MAX_QTY) return CORE.MAX_QTY;
+    return n;
+  }
+
+  function setQtyNote(msg){
+    var el = $("qtyNote");
+    el.textContent = msg || "";
+    el.classList.toggle("show", !!msg);
+  }
+
+  function validateQty(commit){
+    var el = $("qty");
+    var n = parseInt(el.value, 10);
+    var note = "";
+    if (!Number.isFinite(n)){
+      if (commit){ el.value = lastValidQty; note = t().qtyInvalid; }
+    } else if (n < 1){
+      el.value = 1; note = t().qtyFixed;
+    } else if (n > CORE.MAX_QTY){
+      el.value = CORE.MAX_QTY; note = t().qtyCapped;
+    }
+    var now = parseInt(el.value, 10);
+    if (Number.isFinite(now) && now >= 1 && now <= CORE.MAX_QTY) lastValidQty = now;
+    setQtyNote(note);
+  }
+
+  function briefRecognized(){
+    if (manualOverride) return true;
+    var text = ($("desc").value || "").trim();
+    if (!text) return false;
+    return CORE.ruleParseBrief(text).matchedCount > 0;
+  }
+
+  function updateGate(){
+    var ok = briefRecognized();
+    $("orderBtn").disabled = !ok;
+    $("mobileOrderBtn").disabled = !ok;
+    $("orderHint").classList.toggle("show", !ok);
+    var hasText = !!($("desc").value || "").trim();
+    $("briefWarn").classList.toggle("show", !ok && hasText);
+    $("quoteStateBadge").hidden = ok;
+  }
+
+  function updateCharCount(){
+    var n = ($("desc").value || "").length;
+    $("descCount").textContent = lang === "zh" ? "共 " + n + " 字" : n + (n === 1 ? " character" : " characters");
+  }
+
+  function syncTags(){
+    var d = t();
+    var box = $("parsed");
+    if (!lastParse){ box.innerHTML = ""; return; }
+    if (lastParse.matchedCount <= 0){
+      box.innerHTML = '<span class="tag warn">' + CORE.esc(d.parseNone) + "</span>";
+      return;
+    }
+    var qty = formQty();
+    var tags = [];
+    tags.push(typeName($("type").value));
+    tags.push(qty + " " + sheetWord(qty));
+    tags.push(d.diffTag + " ×" + $("diff").value);
+    var rush = parseFloat($("rush").value) || 0;
+    if (rush > 0) tags.push(d.rushTag + " +" + Math.round(rush * 100) + "%");
+    box.innerHTML = tags.map(function(x){ return '<span class="tag">' + CORE.esc(x) + "</span>"; }).join("");
+  }
+
+  function saveDraft(){
+    try {
+      var draft = {
+        desc: $("desc").value || "",
+        type: $("type").value,
+        qty: $("qty").value,
+        diff: $("diff").value,
+        rush: $("rush").value,
+        addons: getSelectedAddons(),
+        manualOverride: manualOverride,
+        lastParse: lastParse ? {
+          matchedCount: lastParse.matchedCount,
+          addons: lastParse.addons || [],
+          missing_info: lastMissing,
+          risk_flags: lastRisks
+        } : null
+      };
+      window.localStorage.setItem(STORE_DRAFT, JSON.stringify(draft));
+    } catch (e) {}
+  }
+
+  function buildQuoteText(){
+    var d = t(), q = currentQuote();
+    var lines = [];
+    if (lang === "zh"){
+      lines.push("【CAD 制图报价】");
+      lines.push("类型与数量：" + typeName(q.type) + " × " + q.qty + " 张");
+      lines.push("基础单价：" + fmt(q.base) + " / 张");
+      lines.push("难度系数：× " + q.diff);
+      if (q.qtyDiscount < 1) lines.push("多张阶梯折扣：× " + q.qtyDiscount);
+      lines.push("制图小计：" + fmt(q.workTotal));
+      if (q.addonsTotal > 0) lines.push("附加项：+" + fmt(q.addonsTotal));
+      if (q.rushFee > 0) lines.push("加急费用：+" + fmt(q.rushFee));
+      lines.push("预估总价：" + fmt(q.total) + "（区间 " + fmt(q.minPrice) + "–" + fmt(q.maxPrice) + "）");
+    } else {
+      lines.push("[CAD Drafting Quote]");
+      lines.push("Scope: " + typeName(q.type) + " x " + q.qty + " " + sheetWord(q.qty));
+      lines.push("Base price: " + fmt(q.base) + " " + d.perSheet);
+      lines.push("Complexity multiplier: x " + q.diff);
+      if (q.qtyDiscount < 1) lines.push("Volume discount: x " + q.qtyDiscount);
+      lines.push("Drafting subtotal: " + fmt(q.workTotal));
+      if (q.addonsTotal > 0) lines.push("Add-ons: +" + fmt(q.addonsTotal));
+      if (q.rushFee > 0) lines.push("Urgency surcharge: +" + fmt(q.rushFee));
+      lines.push("Estimated total: " + fmt(q.total) + " (Range " + fmt(q.minPrice) + "-" + fmt(q.maxPrice) + ")");
+    }
+    return lines.join("\n");
+  }
+
+  function showToast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+  }
+
+  function loadStorage(){
+    try {
+      var rawO = window.localStorage.getItem(STORE_ORDERS);
+      if (rawO) orders = JSON.parse(rawO) || [];
+      var rawR = window.localStorage.getItem(STORE_RATES);
+      if (rawR){
+        var r = JSON.parse(rawR);
+        if (r && typeof r === "object"){
+          ["plan","part","assembly","model3d"].forEach(function(k){
+            if (r[k] !== undefined && $("base-" + k)) $("base-" + k).value = r[k];
+          });
+        }
+      }
+      var rawD = window.localStorage.getItem(STORE_DRAFT);
+      if (rawD){
+        var dr = JSON.parse(rawD);
+        if (dr && typeof dr === "object"){
+          if (typeof dr.desc === "string") $("desc").value = dr.desc;
+          if (dr.type) $("type").value = dr.type;
+          if (dr.qty){ $("qty").value = dr.qty; var qn = parseInt(dr.qty, 10); if (Number.isFinite(qn)) lastValidQty = qn; }
+          if (dr.diff) $("diff").value = dr.diff;
+          if (dr.rush) $("rush").value = dr.rush;
+          if (Array.isArray(dr.addons)){
+            document.querySelectorAll(".addon").forEach(function(el){
+              el.checked = dr.addons.indexOf(el.value) >= 0;
+            });
+          }
+          manualOverride = !!dr.manualOverride;
+          if (dr.lastParse && typeof dr.lastParse === "object"){
+            lastParse = { matchedCount: dr.lastParse.matchedCount || 0, addons: Array.isArray(dr.lastParse.addons) ? dr.lastParse.addons : [] };
+            lastMissing = Array.isArray(dr.lastParse.missing_info) ? dr.lastParse.missing_info : [];
+            lastRisks = Array.isArray(dr.lastParse.risk_flags) ? dr.lastParse.risk_flags : [];
+            document.querySelectorAll("[data-auto-badge]").forEach(function(b){
+              b.hidden = lastParse.addons.indexOf(b.getAttribute("data-auto-badge")) < 0;
+            });
+          }
+        }
+      }
+    } catch (e) { orders = []; }
+  }
+
+  function saveOrders(){
+    try { window.localStorage.setItem(STORE_ORDERS, JSON.stringify(orders)); } catch (e) {}
+  }
+  function saveRates(){
+    try {
+      window.localStorage.setItem(STORE_RATES, JSON.stringify(getBaseRates()));
+    } catch (e) {}
+  }
+
+  function getBaseRates(){
+    var b = {};
+    var els = document.querySelectorAll(".base");
+    for (var i = 0; i < els.length; i++){
+      b[els[i].getAttribute("data-k")] = els[i].value;
+    }
+    return b;
+  }
+
+  function getSelectedAddons(){
+    var out = [];
+    var els = document.querySelectorAll(".addon:checked");
+    for (var i = 0; i < els.length; i++) out.push(els[i].value);
+    return out;
+  }
+
+  function currentQuote(){
+    return CORE.calculateQuote({
+      type: $("type").value,
+      qty: $("qty").value,
+      diff: $("diff").value,
+      rushRate: $("rush").value,
+      addons: getSelectedAddons()
+    }, getBaseRates());
+  }
+
+  var shownTotal = null;
+  var totalRaf = null;
+  var reduceMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function renderTotal(target){
+    var el = $("total");
+    $("mobileTotal").textContent = fmt(target);
+    if (shownTotal === null || reduceMotion || shownTotal === target){
+      shownTotal = target;
+      el.textContent = fmt(target);
+      return;
+    }
+    var from = shownTotal, startTs = null;
+    if (totalRaf) cancelAnimationFrame(totalRaf);
+    function step(ts){
+      if (startTs === null) startTs = ts;
+      var p = Math.min(1, (ts - startTs) / 300);
+      var e = 1 - Math.pow(1 - p, 3);
+      shownTotal = Math.round(from + (target - from) * e);
+      el.textContent = fmt(shownTotal);
+      if (p < 1) totalRaf = requestAnimationFrame(step);
+    }
+    totalRaf = requestAnimationFrame(step);
+  }
+
+  function renderQuote(){
+    var d = t(), q = currentQuote();
+    renderTotal(q.total);
+    $("priceRange").textContent = d.estRange + fmt(q.minPrice) + " – " + fmt(q.maxPrice);
+    var rows = "";
+    rows += '<div class="rowline"><span>' + d.lineBase + " · " + typeName(q.type) + '</span><span>' + fmt(q.base) + " " + d.perSheet + "</span></div>";
+    rows += '<div class="rowline"><span>' + d.lineQty + '</span><span>× ' + q.qty + " " + sheetWord(q.qty) + "</span></div>";
+    rows += '<div class="rowline"><span>' + d.lineDiff + '</span><span>× ' + q.diff + "</span></div>";
+    if (q.qtyDiscount < 1){
+      rows += '<div class="rowline"><span>' + d.lineDisc + '</span><span>× ' + q.qtyDiscount + "</span></div>";
+    }
+    rows += '<div class="rowline"><span>' + d.lineWork + '</span><span>' + fmt(q.workTotal) + "</span></div>";
+    if (q.addonsTotal > 0){
+      rows += '<div class="rowline"><span>' + d.lineAddons + '</span><span>+' + fmt(q.addonsTotal) + "</span></div>";
+    }
+    if (q.rushFee > 0){
+      rows += '<div class="rowline"><span>' + d.lineRush + ' (+' + Math.round(q.rushRate * 100) + '%)</span><span>+' + fmt(q.rushFee) + "</span></div>";
+    }
+    rows += '<div class="rowline total-line"><span>' + d.lineTotal + '</span><span>' + fmt(q.total) + "</span></div>";
+    $("breakdown").innerHTML = rows;
+    var steps = d.steps[q.type] || [];
+    $("steps").innerHTML = steps.map(function(s){ return "<li>" + CORE.esc(s) + "</li>"; }).join("");
+  }
+
+  function renderEngineBadge(){
+    var el = $("engineBadge");
+    el.className = "badge";
+    el.textContent = t().engineRule;
+  }
+
+  function renderAlerts(){
+    var mBox = $("missingBox"), rBox = $("riskBox");
+    if (lastMissing.length){
+      $("missingList").innerHTML = lastMissing.map(function(item){
+        return "<li>" + CORE.esc(item[lang] || item.en || item.zh) + "</li>";
+      }).join("");
+      mBox.classList.add("show");
+    } else {
+      mBox.classList.remove("show");
+    }
+    if (lastRisks.length){
+      $("riskList").innerHTML = lastRisks.map(function(item){
+        return "<li>" + CORE.esc(item[lang] || item.en || item.zh) + "</li>";
+      }).join("");
+      rBox.classList.add("show");
+    } else {
+      rBox.classList.remove("show");
+    }
+  }
+
+  function applyParsedToForm(res){
+    lastParse = res;
+    $("type").value = res.type;
+    $("qty").value = res.qty;
+    lastValidQty = res.qty;
+    setQtyNote(res.qtyClamped ? t().qtyCapped : "");
+    $("diff").value = String(res.diff);
+    $("rush").value = String(res.rushRate);
+    var addonEls = document.querySelectorAll(".addon");
+    for (var i = 0; i < addonEls.length; i++){
+      var on = res.addons.indexOf(addonEls[i].value) >= 0;
+      addonEls[i].checked = on;
+      var badge = document.querySelector('[data-auto-badge="' + addonEls[i].value + '"]');
+      if (badge) badge.hidden = !on;
+    }
+    lastMissing = res.missing_info || [];
+    lastRisks = res.risk_flags || [];
+
+    syncTags();
+    renderEngineBadge();
+    renderAlerts();
+    renderQuote();
+    updateGate();
+    updateCharCount();
+    saveDraft();
+    if (!reduceMotion){
+      [$("parsed"), $("breakdown")].forEach(function(node){
+        if (!node) return;
+        node.classList.remove("enter");
+        void node.offsetWidth;
+        node.classList.add("enter");
+      });
+    }
+  }
+
+  function parseBrief(){
+    var raw = $("desc").value || "";
+    applyParsedToForm(CORE.ruleParseBrief(raw));
+  }
+
+  function buildShareUrl(order){
+    return CORE.encodeOrderToHash(order);
+  }
+
+  function buildOrderSummaryText(order){
+    var d = t();
+    var stageLabel = d.stages[order.stage] || d.stages[0];
+    var missingText = lastMissing.length
+      ? "\n" + (lang === "zh" ? "待确认项：" : "To confirm: ") + lastMissing.map(function(m){ return m[lang] || m.en; }).join("; ")
+      : "";
+    if (lang === "zh"){
+      return [
+        "【CAD 制图报价单】",
+        "订单号：" + order.id,
+        "类型与数量：" + typeName(order.type) + " × " + order.qty + " 张",
+        "预估报价：" + fmt(order.total) + "（区间 " + fmt(order.minPrice) + "–" + fmt(order.maxPrice) + "）",
+        "当前进度：" + stageLabel,
+        order.summary ? "需求摘要：" + order.summary : "",
+        missingText ? missingText.trim() : "",
+        "订单链接码（接在本页地址后打开）：" + buildShareUrl(order)
+      ].filter(Boolean).join("\n");
+    }
+    return [
+      "[CAD Drafting Quote Summary]",
+      "Order ID: " + order.id,
+      "Scope: " + typeName(order.type) + " x " + order.qty,
+      "Est. Quote: " + fmt(order.total) + " (Range " + fmt(order.minPrice) + "-" + fmt(order.maxPrice) + ")",
+      "Status: " + stageLabel,
+      order.summary ? "Brief: " + order.summary : "",
+      missingText ? missingText.trim() : "",
+      "Order link code (append to this page's address): " + buildShareUrl(order)
+    ].filter(Boolean).join("\n");
+  }
+
+  function copyText(text){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ showToast(t().copied); }).catch(function(){ fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast(t().copied); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function renderOrders(){
+    var d = t();
+    if (!orders.length){
+      $("orders").innerHTML = '<p class="empty">' + CORE.esc(d.noOrders) + "</p>";
+      return;
+    }
+    $("orders").innerHTML = orders.map(function(o, i){
+      var tl = d.stages.map(function(s, j){
+        return '<span class="' + (j <= o.stage ? "on" : "") + '">' + CORE.esc(s) + "</span>";
+      }).join("");
+      var shareUrl = buildShareUrl(o);
+      var hl = o.id === highlightOrderId ? " highlight" : "";
+      var actions = '<div class="order-actions">'
+        + '<button type="button" class="btn btn-ok btn-small" data-testid="copy-summary-btn" data-copy="' + i + '">' + CORE.esc(d.copySummary) + "</button>"
+        + '<button type="button" class="btn btn-ghost btn-small" data-testid="preview-summary-btn" data-prev="' + i + '">' + CORE.esc(d.previewSummary) + "</button>"
+        + (o.stage < 3 ? '<button type="button" class="btn btn-ghost btn-small" data-testid="advance-btn" data-adv="' + i + '">' + CORE.esc(lang === "zh" ? d.advance + "「" + d.stages[o.stage + 1] + "」" : d.advance + ": " + d.stages[o.stage + 1]) + "</button>" : "")
+        + '<button type="button" class="btn btn-danger btn-small" data-testid="delete-order-btn" data-del="' + i + '">' + CORE.esc(d.remove) + "</button>"
+        + "</div>";
+      return '<div class="order' + hl + '" data-testid="order-card">'
+        + '<div class="order-head"><span class="order-id" data-testid="order-id">' + CORE.esc(o.id) + '</span><span class="order-total">' + fmt(o.total) + ' (' + fmt(o.minPrice || o.total) + '–' + fmt(o.maxPrice || o.total) + ')</span></div>'
+        + '<div class="order-meta">' + CORE.esc(typeName(o.type)) + " × " + o.qty + " · " + CORE.esc(d.created) + " " + CORE.esc(o.when) + (o.summary ? " · " + CORE.esc(o.summary) : "") + "</div>"
+        + '<div class="tl">' + tl + "</div>"
+        + (o.stage >= 3 ? '<div class="done-note">✓ ' + CORE.esc(d.done) + "</div>" : "")
+        + actions
+        + '<div class="summary-preview" data-preview-box="' + i + '" hidden>' + CORE.esc(buildOrderSummaryText(o)) + "</div>"
+        + '<div class="share-box"><input type="text" readonly data-testid="share-link-input" value="' + CORE.esc(shareUrl) + '"><button type="button" class="btn btn-ghost btn-small" data-testid="copy-link-btn" data-link="' + i + '">' + CORE.esc(d.copyLink) + "</button></div>"
+        + "</div>";
+    }).join("");
+
+    document.querySelectorAll("[data-copy]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var idx = parseInt(this.getAttribute("data-copy"), 10);
+        if (orders[idx]) copyText(buildOrderSummaryText(orders[idx]));
+      });
+    });
+    document.querySelectorAll("[data-link]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var idx = parseInt(this.getAttribute("data-link"), 10);
+        if (orders[idx]) copyText(buildShareUrl(orders[idx]));
+      });
+    });
+    document.querySelectorAll("[data-adv]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var idx = parseInt(this.getAttribute("data-adv"), 10);
+        if (orders[idx] && orders[idx].stage < 3) orders[idx].stage++;
+        saveOrders(); renderOrders();
+      });
+    });
+    document.querySelectorAll("[data-prev]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var idx = this.getAttribute("data-prev");
+        var box = document.querySelector('[data-preview-box="' + idx + '"]');
+        if (box) box.hidden = !box.hidden;
+      });
+    });
+    document.querySelectorAll("[data-del]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if (this.getAttribute("data-armed") !== "1"){
+          this.setAttribute("data-armed", "1");
+          this.classList.add("armed");
+          this.textContent = t().confirmDelete;
+          var self = this;
+          setTimeout(function(){
+            self.removeAttribute("data-armed");
+            self.classList.remove("armed");
+            self.textContent = t().remove;
+          }, 3000);
+          return;
+        }
+        var idx = parseInt(this.getAttribute("data-del"), 10);
+        orders.splice(idx, 1);
+        saveOrders(); renderOrders();
+      });
+    });
+  }
+
+  function createOrder(){
+    if (!briefRecognized()){ updateGate(); return; }
+    var q = currentQuote();
+    var now = new Date();
+    var pad = function(n){ return String(n).padStart(2, "0"); };
+    var id = "CAD-" + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "-" + Math.floor(1000 + Math.random() * 9000);
+    var when = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+    var summary = ($("desc").value || "").trim().slice(0, 120);
+    var order = { id: id, type: q.type, qty: q.qty, total: q.total, minPrice: q.minPrice, maxPrice: q.maxPrice, stage: 0, when: when, summary: summary };
+    orders.unshift(order);
+    highlightOrderId = id;
+    saveOrders(); renderOrders();
+    $("orders").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderExamples(){
+    var d = t();
+    $("examples").innerHTML = d.exampleLabels.map(function(label, i){
+      return '<button type="button" class="chip" data-testid="sample-btn-' + (i + 1) + '" data-ex="' + i + '">' + CORE.esc(label) + "</button>";
+    }).join("");
+    document.querySelectorAll("[data-ex]").forEach(function(chip){
+      chip.addEventListener("click", function(){
+        var idx = parseInt(this.getAttribute("data-ex"), 10);
+        $("desc").value = t().examples[idx];
+        parseBrief();
+      });
+    });
+  }
+
+  function applyLang(next){
+    lang = next;
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    $("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+    $("langZh").setAttribute("aria-pressed", lang === "zh" ? "true" : "false");
+    $("langToggle").classList.toggle("is-zh", lang === "zh");
+    var d = t();
+    document.querySelectorAll("[data-i18n]").forEach(function(node){
+      var key = node.getAttribute("data-i18n");
+      if (d[key] !== undefined) node.innerHTML = d[key];
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function(node){
+      var pk = node.getAttribute("data-i18n-ph");
+      if (d[pk] !== undefined) node.setAttribute("placeholder", d[pk]);
+    });
+    $("prev").alt = d.imgAlt;
+    document.title = d.title.replace(/<[^>]*>/g, "");
+    renderExamples();
+    renderEngineBadge();
+    renderAlerts();
+    syncTags();
+    renderQuote();
+    renderOrders();
+    updateGate();
+    updateCharCount();
+  }
+
+  function checkSharedHash(){
+    var shared = CORE.decodeOrderFromHash(window.location.hash);
+    if (!shared) return;
+    var exists = orders.some(function(o){ return o.id === shared.id; });
+    if (!exists){
+      orders.unshift(shared);
+      saveOrders();
+    } else {
+      orders = orders.map(function(o){ return o.id === shared.id ? shared : o; });
+      saveOrders();
+    }
+    highlightOrderId = shared.id;
+    var banner = $("sharedBanner");
+    banner.textContent = t().sharedNotice + shared.id + " (" + fmt(shared.total) + ")";
+    banner.classList.add("show");
+  }
+
+  loadStorage();
+  checkSharedHash();
+
+  ["type", "qty", "diff", "rush"].forEach(function(id){
+    $(id).addEventListener("input", function(){
+      manualOverride = true;
+      if (id === "qty") validateQty(false);
+      syncTags(); renderQuote(); updateGate(); saveDraft();
+    });
+    $(id).addEventListener("change", function(){
+      manualOverride = true;
+      if (id === "qty") validateQty(true);
+      syncTags(); renderQuote(); updateGate(); saveDraft();
+    });
+  });
+  document.querySelectorAll(".addon").forEach(function(el){
+    el.addEventListener("change", function(){
+      manualOverride = true;
+      var badge = document.querySelector('[data-auto-badge="' + el.value + '"]');
+      if (badge) badge.hidden = true;
+      renderQuote(); updateGate(); saveDraft();
+    });
+  });
+  $("desc").addEventListener("input", function(){
+    updateCharCount(); updateGate(); saveDraft();
+  });
+  $("copyQuoteBtn").addEventListener("click", function(){ copyText(buildQuoteText()); });
+  document.querySelectorAll(".base").forEach(function(el){
+    el.addEventListener("input", function(){ saveRates(); renderQuote(); });
+    el.addEventListener("change", function(){ saveRates(); renderQuote(); });
+  });
+  $("parse").addEventListener("click", parseBrief);
+  $("orderBtn").addEventListener("click", createOrder);
+  $("mobileOrderBtn").addEventListener("click", createOrder);
+  $("langEn").addEventListener("click", function(){ applyLang("en"); });
+  $("langZh").addEventListener("click", function(){ applyLang("zh"); });
+
+  var prevURL = null;
+  $("img").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (!/^image\//.test(f.type || "") && !/\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(f.name || "")){
+      showToast(lang === "zh" ? "请选择图片文件" : "Please select an image file");
+      $("img").value = "";
+      return;
+    }
+    if (prevURL) URL.revokeObjectURL(prevURL);
+    prevURL = URL.createObjectURL(f);
+    $("prev").src = prevURL;
+    $("imgMeta").textContent = f.name + " (" + fmtBytes(f.size) + ")";
+    $("imgWrap").classList.add("show");
+  });
+  $("clearImg").addEventListener("click", function(){
+    if (prevURL){ URL.revokeObjectURL(prevURL); prevURL = null; }
+    $("prev").removeAttribute("src");
+    $("img").value = "";
+    $("imgMeta").textContent = "";
+    $("imgWrap").classList.remove("show");
+  });
+
+  applyLang("en");
+  var sk = $("skeleton");
+  if (sk && typeof requestAnimationFrame === "function"){
+    requestAnimationFrame(function(){
+      sk.classList.add("hide");
+      setTimeout(function(){ if (sk.parentNode) sk.parentNode.removeChild(sk); }, 400);
+    });
+  } else if (sk && sk.parentNode){
+    sk.parentNode.removeChild(sk);
+  }
+})();
+}
+</script>
+</body>
+</html>
